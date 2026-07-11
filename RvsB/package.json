@@ -1,0 +1,13 @@
+{
+  "name": "rvsb",
+  "version": "1.0.0",
+  "description": "Rojo vs Azul - 2D Tactical Board Game",
+  "main": "server/server.js",
+  "scripts": {
+    "start": "node server/server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "socket.io": "^4.7.5"
+  }
+}

@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rojo vs Azul - Batalla Táctica</title>
+  <meta name="description" content="Un juego de mesa táctico 2D medieval con batallas de asedio por cartas. Rojo contra Azul.">
+  <!-- Fuentes Premium de Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- CONTENEDOR PRINCIPAL DEL JUEGO -->
+  <div id="game-container">
+    
+    <!-- MENÚ PRINCIPAL (PANTALLA DE INICIO) -->
+    <div id="main-menu" class="overlay active">
+      <div class="menu-content glass-panel">
+        <h1 class="game-title">ROJO VS AZUL</h1>
+        <p class="game-subtitle">Juego Táctico Medieval</p>
+        
+        <div class="menu-modes">
+          <button id="btn-local" class="menu-btn">
+            <span class="btn-icon">⚔️</span>
+            <span class="btn-text">Multijugador Local (1 vs 1)</span>
+          </button>
+          
+          <button id="btn-ai" class="menu-btn">
+            <span class="btn-icon">🤖</span>
+            <span class="btn-text">Un Jugador (vs IA)</span>
+          </button>
+          
+          <button id="btn-online" class="menu-btn">
+            <span class="btn-icon">🌐</span>
+            <span class="btn-text">Multijugador Online</span>
+          </button>
+        </div>
+
+        <!-- Opciones de IA (Oculto por defecto) -->
+        <div id="ai-difficulty-selector" class="menu-section hidden">
+          <h3>Dificultad de la IA</h3>
+          <div class="difficulty-options">
+            <label class="diff-btn"><input type="radio" name="difficulty" value="easy"> Fácil</label>
+            <label class="diff-btn"><input type="radio" name="difficulty" value="normal" checked> Normal</label>
+            <label class="diff-btn"><input type="radio" name="difficulty" value="hard"> Difícil</label>
+          </div>
+        </div>
+
+        <!-- Panel de Lobby Online (Oculto por defecto) -->
+        <div id="online-lobby" class="menu-section hidden">
+          <h3>Lobby Multijugador</h3>
+          <div class="lobby-controls">
+            <input type="text" id="player-name" placeholder="Tu Nombre..." maxlength="12">
+            <div class="lobby-row">
+              <button id="btn-create-room" class="sub-btn">Crear Sala</button>
+              <span class="or-divider">ó</span>
+              <div class="join-container">
+                <input type="text" id="room-code-input" placeholder="Código..." maxlength="5">
+                <button id="btn-join-room" class="sub-btn">Unirse</button>
+              </div>
+            </div>
+          </div>
+          <button id="btn-back-to-modes" class="text-btn">Volver</button>
+        </div>
+
+        <!-- Estado de Conexión/Espera (Oculto por defecto) -->
+        <div id="online-waiting" class="menu-section hidden">
+          <h3 id="waiting-status">Esperando jugador...</h3>
+          <div class="room-info">
+            <span>Código de Sala:</span>
+            <span id="room-code-display" class="highlight">-</span>
+          </div>
+          <div class="loader"></div>
+          <button id="btn-leave-room" class="sub-btn danger">Salir</button>
+        </div>
+
+        <!-- Controles de Audio en Menú -->
+        <div class="menu-audio-control">
+          <button id="btn-toggle-sound-menu" class="audio-btn">🔊 Sonido: ON</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANTALLA PRINCIPAL DEL TABLERO -->
+    <div id="board-screen" class="hidden">
+      
+      <!-- Barra Superior de Estado (UI HUD) -->
+      <header class="game-hud">
+        <!-- Reino Rojo (Izquierda) -->
+        <div class="player-hud red-hud">
+          <div class="hud-profile">
+            <div class="avatar red-avatar">🔴</div>
+            <div class="hud-info">
+              <h2>Reino Rojo</h2>
+              <div class="stat-row">
+                <span class="stat-label">Vida Estatua (4):</span>
+                <div id="red-statue-hp" class="hearts-container">❤️❤️❤️❤️❤️❤️</div>
+              </div>
+              <div class="stat-row">
+                <span class="stat-label">Oro:</span>
+                <span id="red-gold" class="gold-counter">0 🪙</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Centro del HUD: Turno, Dado y Moneda -->
+        <div class="center-hud glass-panel">
+          <div id="turn-indicator">Esperando moneda...</div>
+          <div class="action-controls">
+            <button id="btn-toss-coin" class="game-action-btn">Lanzar Moneda</button>
+            <button id="btn-roll-die" class="game-action-btn hidden">Tirar Dado</button>
+          </div>
+          <div class="visualizers">
+            <div id="coin-visual" class="coin">
+              <div class="coin-side front">🔴</div>
+              <div class="coin-side back">🔵</div>
+            </div>
+            <div id="die-visual" class="die">🎲 <span id="die-value">-</span></div>
+          </div>
+        </div>
+
+        <!-- Reino Azul (Derecha) -->
+        <div class="player-hud blue-hud">
+          <div class="hud-profile">
+            <div class="hud-info">
+              <h2>Reino Azul</h2>
+              <div class="stat-row">
+                <span class="stat-label">Vida Estatua (84):</span>
+                <div id="blue-statue-hp" class="hearts-container">❤️❤️❤️❤️❤️❤️</div>
+              </div>
+              <div class="stat-row">
+                <span class="stat-label">Oro:</span>
+                <span id="blue-gold" class="gold-counter">0 🪙</span>
+              </div>
+            </div>
+            <div class="avatar blue-avatar">🔵</div>
+          </div>
+        </div>
+      </header>
+
+      <!-- El Canvas donde se renderiza el circuito y personajes -->
+      <main class="canvas-wrapper">
+        <canvas id="game-canvas" width="1280" height="720"></canvas>
+      </main>
+
+      <!-- Control Inferior: Reclutamiento y Habilidades Moradas -->
+      <footer class="game-footer glass-panel">
+        <div class="footer-section">
+          <h3>Reclutar Unidades</h3>
+          <div id="recruit-shop" class="shop-grid">
+            <!-- Cargado dinámicamente desde entities.js -->
+          </div>
+        </div>
+
+        <div class="footer-divider"></div>
+
+        <div class="footer-section">
+          <h3>Mejoras (Habilidades Moradas)</h3>
+          <p class="shop-desc">Selecciona una unidad en el tablero y gasta oro para asignarle hasta 2 mejoras.</p>
+          <div class="upgrade-grid">
+            <button id="btn-upgrade-atk" class="upgrade-btn" disabled>
+              <span class="upg-icon">⚔️</span>
+              <span class="upg-label">Fuerza (+1 Daño en Asedio)</span>
+              <span class="upg-cost">5 🪙</span>
+            </button>
+            <button id="btn-upgrade-def" class="upgrade-btn" disabled>
+              <span class="upg-icon">🛡️</span>
+              <span class="upg-label">Protección (+1 Escudo en Asedio)</span>
+              <span class="upg-cost">5 🪙</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="footer-divider"></div>
+
+        <div class="footer-options">
+          <button id="btn-toggle-sound-game" class="game-opt-btn">🔊</button>
+          <button id="btn-forfeit" class="game-opt-btn danger-text">Rendirse</button>
+        </div>
+      </footer>
+    </div>
+
+    <!-- PANTALLA DE ASEDIÓ (MINIJUEGO DE CARTAS) -->
+    <div id="siege-overlay" class="overlay hidden">
+      <div class="siege-container glass-panel">
+        <div class="siege-header">
+          <h2>🛡️ FASE DE ASEDIO ⚔️</h2>
+          <div class="siege-vs-bar">
+            <div class="siege-combatant attacker">
+              <span id="siege-attacker-name" class="name">Atacante</span>
+              <span id="siege-attacker-hp" class="hp">Vida: 1/1</span>
+            </div>
+            <div class="vs-text">VS</div>
+            <div class="siege-combatant defender">
+              <span id="siege-defender-name" class="name">Estatua Defensora</span>
+              <span id="siege-defender-hp" class="hp">Corazones: 6/6</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tablero de Combate de Cartas -->
+        <div class="siege-board">
+          <!-- Historial de descartes / registro de asedio -->
+          <div class="siege-log-panel">
+            <h3>Registro del Combate</h3>
+            <div id="siege-combat-log" class="log-entries">
+              <!-- Mensajes del combate de cartas -->
+            </div>
+            <div class="discard-pile-info">
+              <div>Descartes Atacante: <span id="attacker-discard-count" class="highlight">0/9</span></div>
+              <div>Descartes Defensor: <span id="defender-discard-count" class="highlight">0/9</span></div>
+            </div>
+          </div>
+
+          <!-- Arena Central de Revelación -->
+          <div class="siege-arena">
+            <div class="card-slot-wrapper">
+              <h4>Carta Atacante</h4>
+              <div id="card-slot-attacker" class="card-slot empty">?</div>
+            </div>
+            <div class="vs-ring">🔥 VS 🔥</div>
+            <div class="card-slot-wrapper">
+              <h4>Carta Estatua</h4>
+              <div id="card-slot-defender" class="card-slot empty">?</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mano de Cartas del Jugador Activo (o panel de selección simultánea local) -->
+        <div class="siege-hand-section">
+          <h3 id="siege-hand-title">Tu Mano de Cartas</h3>
+          <div id="siege-hand" class="cards-hand">
+            <!-- Cartas cargadas dinámicamente -->
+          </div>
+        </div>
+
+        <!-- Indicador de Espera en modo Online -->
+        <div id="siege-waiting" class="siege-waiting-msg hidden">
+          Esperando que el oponente seleccione su carta...
+        </div>
+      </div>
+    </div>
+
+    <!-- PANTALLA GAME OVER -->
+    <div id="game-over-overlay" class="overlay hidden">
+      <div class="game-over-content glass-panel">
+        <h1 id="game-over-title">¡VICTORIA!</h1>
+        <p id="game-over-msg">El Reino Rojo ha destruido la Estatua enemiga.</p>
+        <button id="btn-restart" class="menu-btn">Volver al Menú Principal</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Scripts del Juego -->
+  <script src="/socket.io/socket.io.js"></script>
+  <script type="module" src="js/audio.js"></script>
+  <script type="module" src="js/entities.js"></script>
+  <script type="module" src="js/connection.js"></script>
+  <script type="module" src="js/ai.js"></script>
+  <script type="module" src="js/board.js"></script>
+  <script type="module" src="js/siege.js"></script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
